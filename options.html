@@ -205,9 +205,6 @@
             <textarea id="urlKeywords" spellcheck="false" placeholder="example.com&#10;*/ads/*"></textarea>
             <div class="card-footer">
                 <span class="count" id="urlCount"></span>
-                <button id="exportUrl">エクスポート</button>
-                <button id="importUrl">インポート</button>
-                <input type="file" id="importUrlFile" accept=".txt" hidden>
             </div>
         </section>
 
@@ -217,9 +214,16 @@
             <textarea id="titleKeywords" spellcheck="false" placeholder="ネタバレ&#10;速報"></textarea>
             <div class="card-footer">
                 <span class="count" id="titleCount"></span>
-                <button id="exportTitle">エクスポート</button>
-                <button id="importTitle">インポート</button>
-                <input type="file" id="importTitleFile" accept=".txt" hidden>
+            </div>
+        </section>
+
+        <section class="card">
+            <h2>エクスポート / インポート</h2>
+            <p class="desc">URL とタイトルのキーワードを 1 つのファイルにまとめて書き出し・読み込みします。インポートすると今のリストは置き換わり、保存すると反映されます。</p>
+            <div class="card-footer">
+                <button id="export">エクスポート</button>
+                <button id="import">インポート</button>
+                <input type="file" id="importFile" accept=".json,application/json" hidden>
             </div>
         </section>
     </main>

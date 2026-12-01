@@ -55,45 +55,78 @@ async function save() {
     setTimeout(() => { if (!dirty) statusEl.textContent = ""; }, 2000);
 }
 
-function downloadText(filename, text) {
-    const blob = new Blob([text], { type: "text/plain" });
+const EXPORT_FILENAME = "keyword-filter-settings.json";
+const EXPORT_VERSION = 1;
+
+function exportSettings() {
+    const data = {
+        version: EXPORT_VERSION,
+        urlKeywords: toLines(urlTextarea.value),
+        titleKeywords: toLines(titleTextarea.value)
+    };
+    const blob = new Blob([JSON.stringify(data, null, 2)], { type: "application/json" });
     const url = URL.createObjectURL(blob);
     const a = document.createElement("a");
     a.href = url;
-    a.download = filename;
+    a.download = EXPORT_FILENAME;
     a.click();
     URL.revokeObjectURL(url);
 }
 
-function readFile(file) {
-    return new Promise((resolve, reject) => {
-        const reader = new FileReader();
-        reader.onload = () => resolve(reader.result);
-        reader.onerror = () => reject(reader.error);
-        reader.readAsText(file);
-    });
+function isStringArray(value) {
+    return Array.isArray(value) && value.every(s => typeof s === "string");
 }
 
-function setupExportImport(textarea, exportButtonId, importButtonId, importFileId, filename) {
-    document.getElementById(exportButtonId).addEventListener("click", () => {
-        downloadText(filename, textarea.value);
-    });
-
-    const fileInput = document.getElementById(importFileId);
-    document.getElementById(importButtonId).addEventListener("click", () => {
-        fileInput.click();
-    });
-    fileInput.addEventListener("change", async () => {
-        const file = fileInput.files[0];
-        if (!file) return;
-        textarea.value = toLines(await readFile(file)).join("\n");
-        fileInput.value = "";
-        setDirty(true);
-    });
+// Returns { urlKeywords, titleKeywords } or throws with a user-facing message.
+function parseSettings(text) {
+    let data;
+    try {
+        data = JSON.parse(text);
+    } catch {
+        throw new Error("JSON として読み込めませんでした。");
+    }
+    if (!data || typeof data !== "object" || Array.isArray(data)) {
+        throw new Error("設定ファイルの形式が正しくありません。");
+    }
+    if (typeof data.version === "number" && data.version > EXPORT_VERSION) {
+        throw new Error("このバージョンの拡張機能では読み込めない新しい形式のファイルです。");
+    }
+    const { urlKeywords, titleKeywords } = data;
+    if (!isStringArray(urlKeywords) || !isStringArray(titleKeywords)) {
+        throw new Error("設定ファイルの形式が正しくありません。");
+    }
+    return {
+        urlKeywords: toLines(urlKeywords.join("\n")),
+        titleKeywords: toLines(titleKeywords.join("\n"))
+    };
 }
 
-setupExportImport(urlTextarea, "exportUrl", "importUrl", "importUrlFile", "url_keywords.txt");
-setupExportImport(titleTextarea, "exportTitle", "importTitle", "importTitleFile", "title_keywords.txt");
+const importFileInput = document.getElementById("importFile");
+
+document.getElementById("export").addEventListener("click", exportSettings);
+
+document.getElementById("import").addEventListener("click", () => {
+    importFileInput.click();
+});
+
+importFileInput.addEventListener("change", async () => {
+    const file = importFileInput.files[0];
+    importFileInput.value = "";
+    if (!file) return;
+
+    let settings;
+    try {
+        settings = parseSettings(await file.text());
+    } catch (e) {
+        alert(`インポートできませんでした。\n\n${e.message}`);
+        return;
+    }
+
+    urlTextarea.value = settings.urlKeywords.join("\n");
+    titleTextarea.value = settings.titleKeywords.join("\n");
+    setDirty(true);
+    statusEl.textContent = "インポートしました。保存すると反映されます";
+});
 
 urlTextarea.addEventListener("input", () => setDirty(true));
 titleTextarea.addEventListener("input", () => setDirty(true));
