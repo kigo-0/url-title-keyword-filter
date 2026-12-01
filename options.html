@@ -2,59 +2,234 @@
 <html lang="ja">
 <head>
 <meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
 <title>URL & Title Keyword Filter - 設定</title>
 <style>
-    body {
-        font-family: sans-serif;
-        margin: 16px;
-        max-width: 640px;
+    :root {
+        --bg: #f5f6f8;
+        --surface: #ffffff;
+        --text: #1f2328;
+        --muted: #646d78;
+        --border: #d6dae0;
+        --accent: #2563eb;
+        --accent-hover: #1d4ed8;
+        --accent-text: #ffffff;
+        --code-bg: #eef0f3;
+        --ok: #15803d;
+        --warn: #b45309;
+        --focus: rgba(37, 99, 235, 0.25);
+        color-scheme: light;
     }
-    h2 {
-        margin-top: 24px;
+    @media (prefers-color-scheme: dark) {
+        :root {
+            --bg: #16181c;
+            --surface: #1f2228;
+            --text: #e6e8eb;
+            --muted: #9aa3ad;
+            --border: #353a42;
+            --accent: #4f8bf5;
+            --accent-hover: #6a9df7;
+            --accent-text: #0b1220;
+            --code-bg: #2a2e35;
+            --ok: #4ade80;
+            --warn: #fbbf24;
+            --focus: rgba(79, 139, 245, 0.35);
+            color-scheme: dark;
+        }
+    }
+
+    * {
+        box-sizing: border-box;
+    }
+    body {
+        margin: 0;
+        background: var(--bg);
+        color: var(--text);
+        font-family: system-ui, -apple-system, "Segoe UI", "Hiragino Sans", "Yu Gothic UI", "Meiryo", sans-serif;
+        font-size: 14px;
+        line-height: 1.6;
+    }
+    main {
+        max-width: 760px;
+        margin: 0 auto;
+        padding: 32px 16px 24px;
+    }
+    header h1 {
+        margin: 0;
+        font-size: 22px;
+    }
+    header p {
+        margin: 4px 0 0;
+        color: var(--muted);
+    }
+    code {
+        padding: 1px 6px;
+        border-radius: 4px;
+        background: var(--code-bg);
+        font-family: ui-monospace, "Cascadia Code", Consolas, monospace;
+        font-size: 13px;
+    }
+
+    .help {
+        margin: 20px 0;
+        padding: 12px 16px;
+        border: 1px solid var(--border);
+        border-radius: 8px;
+        background: var(--surface);
+    }
+    .help ul {
+        margin: 0;
+        padding-left: 20px;
+    }
+
+    .card {
+        margin-top: 16px;
+        padding: 16px;
+        border: 1px solid var(--border);
+        border-radius: 8px;
+        background: var(--surface);
+    }
+    .card h2 {
+        margin: 0;
+        font-size: 16px;
+    }
+    .card .desc {
+        margin: 2px 0 12px;
+        color: var(--muted);
+        font-size: 13px;
     }
     textarea {
+        display: block;
         width: 100%;
         height: 200px;
-        box-sizing: border-box;
-        font-family: monospace;
+        padding: 8px 10px;
+        border: 1px solid var(--border);
+        border-radius: 6px;
+        background: var(--bg);
+        color: var(--text);
+        font-family: ui-monospace, "Cascadia Code", Consolas, monospace;
+        font-size: 13px;
+        line-height: 1.6;
+        resize: vertical;
     }
-    button {
-        margin-top: 12px;
-        padding: 6px 16px;
+    textarea:focus {
+        outline: none;
+        border-color: var(--accent);
+        box-shadow: 0 0 0 3px var(--focus);
     }
-    .row {
+    .card-footer {
         display: flex;
         align-items: center;
         gap: 8px;
+        margin-top: 10px;
+    }
+    .count {
+        margin-right: auto;
+        color: var(--muted);
+        font-size: 13px;
+    }
+
+    button {
+        padding: 6px 14px;
+        border: 1px solid var(--border);
+        border-radius: 6px;
+        background: var(--surface);
+        color: var(--text);
+        font: inherit;
+        cursor: pointer;
+    }
+    button:hover {
+        background: var(--code-bg);
+    }
+    button:focus-visible {
+        outline: none;
+        box-shadow: 0 0 0 3px var(--focus);
+    }
+    button.primary {
+        padding: 8px 24px;
+        border-color: var(--accent);
+        background: var(--accent);
+        color: var(--accent-text);
+        font-weight: bold;
+    }
+    button.primary:hover {
+        border-color: var(--accent-hover);
+        background: var(--accent-hover);
+    }
+
+    .save-bar {
+        position: sticky;
+        bottom: 0;
+        border-top: 1px solid var(--border);
+        background: var(--surface);
+    }
+    .save-bar-inner {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        max-width: 760px;
+        margin: 0 auto;
+        padding: 12px 16px;
+    }
+    .shortcut {
+        color: var(--muted);
+        font-size: 12px;
     }
     #status {
-        margin-left: 12px;
-        color: green;
+        margin-left: auto;
+        color: var(--ok);
+    }
+    #status.dirty {
+        color: var(--warn);
     }
 </style>
 </head>
 <body>
-    <h1>NGキーワード設定</h1>
+    <main>
+        <header>
+            <h1>NGキーワード設定</h1>
+            <p>一致したタブはブロックページに切り替わります。</p>
+        </header>
 
-    <h2>URLキーワード（1行に1つ、* と ? のワイルドカード可）</h2>
-    <textarea id="urlKeywords"></textarea>
-    <div class="row">
-        <button id="exportUrl">エクスポート</button>
-        <button id="importUrl">インポート</button>
-        <input type="file" id="importUrlFile" accept=".txt" hidden>
-    </div>
+        <section class="help">
+            <ul>
+                <li>1行に1つずつ入力します。部分一致で、大文字・小文字は区別しません。</li>
+                <li><code>*</code> は任意の文字列、<code>?</code> は任意の1文字に一致します（例: <code>example.com/*/news</code>）。</li>
+                <li>URL は日本語のままでも一致します（例: <code>ウィキペディア</code>）。</li>
+            </ul>
+        </section>
 
-    <h2>タイトルキーワード（1行に1つ、* と ? のワイルドカード可）</h2>
-    <textarea id="titleKeywords"></textarea>
-    <div class="row">
-        <button id="exportTitle">エクスポート</button>
-        <button id="importTitle">インポート</button>
-        <input type="file" id="importTitleFile" accept=".txt" hidden>
-    </div>
+        <section class="card">
+            <h2>URLキーワード</h2>
+            <p class="desc">ページの URL に含まれていたらブロックします。</p>
+            <textarea id="urlKeywords" spellcheck="false" placeholder="example.com&#10;*/ads/*"></textarea>
+            <div class="card-footer">
+                <span class="count" id="urlCount"></span>
+                <button id="exportUrl">エクスポート</button>
+                <button id="importUrl">インポート</button>
+                <input type="file" id="importUrlFile" accept=".txt" hidden>
+            </div>
+        </section>
 
-    <div class="row">
-        <button id="save">保存</button>
-        <span id="status"></span>
+        <section class="card">
+            <h2>タイトルキーワード</h2>
+            <p class="desc">ページのタイトルに含まれていたらブロックします。</p>
+            <textarea id="titleKeywords" spellcheck="false" placeholder="ネタバレ&#10;速報"></textarea>
+            <div class="card-footer">
+                <span class="count" id="titleCount"></span>
+                <button id="exportTitle">エクスポート</button>
+                <button id="importTitle">インポート</button>
+                <input type="file" id="importTitleFile" accept=".txt" hidden>
+            </div>
+        </section>
+    </main>
+
+    <div class="save-bar">
+        <div class="save-bar-inner">
+            <button id="save" class="primary">保存</button>
+            <span class="shortcut">Ctrl+S でも保存できます</span>
+            <span id="status"></span>
+        </div>
     </div>
 
     <script src="options.js"></script>

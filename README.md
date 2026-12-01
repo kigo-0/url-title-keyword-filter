@@ -3,16 +3,17 @@
 A browser extension that detects prohibited keywords in both the URL and page title, and automatically closes the tab when a match is found.
 
 ## Features
-- Scans the URL and page title for blocked keywords
-- Automatically closes the tab when a keyword is detected
+- Scans the URL and page title for blocked keywords (`*` and `?` wildcards supported)
+- Replaces the tab with a block page when a keyword is detected
+- Toolbar button to pause filtering, add the current site to the URL list, or open the Options page
 
 ## How It Works
-1. Keyword lists (URL keywords and title keywords) are stored in `chrome.storage.local`, managed entirely through the extension's **Options** page.
-2. Whenever a tab is opened, the extension checks:
-   - The current page URL against the stored URL keywords
+1. Keyword lists (URL keywords and title keywords) are stored in `chrome.storage.local`, managed through the extension's **Options** page.
+2. The background service worker watches every tab's URL and title (including in-page navigation on single-page apps) and checks:
+   - The URL (both as-is and percent-decoded, so non-ASCII keywords work) against the stored URL keywords
    - The page title against the stored title keywords
-3. If any keyword matches, the tab is closed.
-4. Keyword lists can be edited anytime from the Options page (`chrome://extensions` → Details → Extension options) and take effect immediately, without reloading the extension.
+3. If any keyword matches, the tab is replaced with a block page showing the matched keyword, with a button to close the tab.
+4. Keyword lists can be edited anytime from the Options page (toolbar button → 設定を開く) and take effect immediately; already-open tabs are re-checked on save.
 
 ## Installation
 1. Download or clone this repository.

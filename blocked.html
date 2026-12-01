@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<title>ブロックしました - URL & Title Keyword Filter</title>
+<style>
+    body {
+        font-family: sans-serif;
+        margin: 48px auto;
+        padding: 0 16px;
+        max-width: 640px;
+    }
+    dl {
+        display: grid;
+        grid-template-columns: max-content 1fr;
+        gap: 8px 16px;
+    }
+    dt {
+        font-weight: bold;
+    }
+    dd {
+        margin: 0;
+        word-break: break-all;
+    }
+    button {
+        margin-top: 12px;
+        padding: 6px 16px;
+    }
+</style>
+</head>
+<body>
+    <h1>NGワードを検出したためブロックしました</h1>
+
+    <dl>
+        <dt>種類</dt>
+        <dd id="type"></dd>
+        <dt>キーワード</dt>
+        <dd id="keyword"></dd>
+        <dt>URL</dt>
+        <dd id="url"></dd>
+    </dl>
+
+    <button id="close">このタブを閉じる</button>
+
+    <script src="blocked.js"></script>
+</body>
+</html>

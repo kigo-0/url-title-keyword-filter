@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<title>URL & Title Keyword Filter</title>
+<style>
+    body {
+        font-family: sans-serif;
+        margin: 12px;
+        width: 240px;
+    }
+    label {
+        display: flex;
+        align-items: center;
+        gap: 6px;
+    }
+    button {
+        display: block;
+        width: 100%;
+        margin-top: 8px;
+        padding: 6px 12px;
+    }
+    #status {
+        margin-top: 8px;
+        color: green;
+        word-break: break-all;
+    }
+</style>
+</head>
+<body>
+    <label><input type="checkbox" id="paused"> 一時停止</label>
+    <button id="addSite">このサイトを URL NG に追加</button>
+    <button id="openOptions">設定を開く</button>
+    <div id="status"></div>
+
+    <script src="popup.js"></script>
+</body>
+</html>
