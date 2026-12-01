@@ -61,6 +61,7 @@ const EXPORT_VERSION = 1;
 function exportSettings() {
     const data = {
         version: EXPORT_VERSION,
+        exportedAt: new Date().toISOString(),
         urlKeywords: toLines(urlTextarea.value),
         titleKeywords: toLines(titleTextarea.value)
     };
