@@ -55,12 +55,21 @@ async function save() {
     setTimeout(() => { if (!dirty) statusEl.textContent = ""; }, 2000);
 }
 
-const EXPORT_FILENAME = "keyword-filter-settings.json";
 const EXPORT_VERSION = 1;
 
+// e.g. keyword-filter-settings-20261202-002114.json (local time)
+function exportFilename(date) {
+    const pad = n => String(n).padStart(2, "0");
+    const ymd = `${date.getFullYear()}${pad(date.getMonth() + 1)}${pad(date.getDate())}`;
+    const hms = `${pad(date.getHours())}${pad(date.getMinutes())}${pad(date.getSeconds())}`;
+    return `keyword-filter-settings-${ymd}-${hms}.json`;
+}
+
 function exportSettings() {
+    const now = new Date();
     const data = {
         version: EXPORT_VERSION,
+        exportedAt: now.toISOString(),
         urlKeywords: toLines(urlTextarea.value),
         titleKeywords: toLines(titleTextarea.value)
     };
@@ -68,7 +77,7 @@ function exportSettings() {
     const url = URL.createObjectURL(blob);
     const a = document.createElement("a");
     a.href = url;
-    a.download = EXPORT_FILENAME;
+    a.download = exportFilename(now);
     a.click();
     URL.revokeObjectURL(url);
 }

@@ -25,6 +25,6 @@ A browser extension that detects prohibited keywords in both the URL and page ti
 
 ## Moving Your Settings to a New Environment
 Use the **Export** / **Import** buttons on the Options page:
-1. On the old environment, click **Export** to download `keyword-filter-settings.json` (both the URL and title lists in one file).
+1. On the old environment, click **Export** to download `keyword-filter-settings-YYYYMMDD-HHMMSS.json` (both the URL and title lists in one file).
 2. On the new environment, open the Options page, click **Import**, and select the downloaded file. Both lists are replaced with the file's contents.
 3. Click **Save** to apply.
