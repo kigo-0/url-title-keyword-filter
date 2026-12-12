@@ -4,6 +4,17 @@ const urlCountEl = document.getElementById("urlCount");
 const titleCountEl = document.getElementById("titleCount");
 const statusEl = document.getElementById("status");
 const saveButton = document.getElementById("save");
+const pauseWarningInput = document.getElementById("pauseWarningCount");
+
+// Keep in sync with popup.js.
+const DEFAULT_PAUSE_WARNING_COUNT = 1;
+const MAX_PAUSE_WARNING_COUNT = 99;
+
+function readPauseWarningCount() {
+    const n = Math.floor(Number(pauseWarningInput.value));
+    if (!Number.isFinite(n) || pauseWarningInput.value.trim() === "") return DEFAULT_PAUSE_WARNING_COUNT;
+    return Math.min(Math.max(n, 0), MAX_PAUSE_WARNING_COUNT);
+}
 
 let dirty = false;
 
@@ -31,10 +42,11 @@ function isDangerous(pattern) {
 }
 
 async function load() {
-    const { urlKeywords = [], titleKeywords = [] } =
-        await chrome.storage.local.get(["urlKeywords", "titleKeywords"]);
+    const { urlKeywords = [], titleKeywords = [], pauseWarningCount = DEFAULT_PAUSE_WARNING_COUNT } =
+        await chrome.storage.local.get(["urlKeywords", "titleKeywords", "pauseWarningCount"]);
     urlTextarea.value = urlKeywords.join("\n");
     titleTextarea.value = titleKeywords.join("\n");
+    pauseWarningInput.value = pauseWarningCount;
     updateCounts();
 }
 
@@ -49,7 +61,10 @@ async function save() {
         `\n\nこのまま保存しますか？`
     )) return;
 
-    await chrome.storage.local.set({ urlKeywords, titleKeywords });
+    const pauseWarningCount = readPauseWarningCount();
+    pauseWarningInput.value = pauseWarningCount;
+
+    await chrome.storage.local.set({ urlKeywords, titleKeywords, pauseWarningCount });
     setDirty(false);
     statusEl.textContent = "保存しました";
     setTimeout(() => { if (!dirty) statusEl.textContent = ""; }, 2000);
@@ -139,6 +154,7 @@ importFileInput.addEventListener("change", async () => {
 
 urlTextarea.addEventListener("input", () => setDirty(true));
 titleTextarea.addEventListener("input", () => setDirty(true));
+pauseWarningInput.addEventListener("input", () => setDirty(true));
 
 saveButton.addEventListener("click", save);
 
@@ -153,9 +169,28 @@ window.addEventListener("beforeunload", e => {
     if (dirty) e.preventDefault();
 });
 
+// The pause count is a record, not an editable setting, so it is shown and reset outside the save flow.
+const pauseCountEl = document.getElementById("pauseCount");
+
+async function loadPauseCount() {
+    const { pauseCount = 0 } = await chrome.storage.local.get("pauseCount");
+    pauseCountEl.textContent = `これまでに一時停止した回数: ${pauseCount} 回`;
+}
+
+document.getElementById("resetPauseCount").addEventListener("click", async () => {
+    if (!confirm("一時停止した回数を 0 に戻しますか？")) return;
+    await chrome.storage.local.set({ pauseCount: 0 });
+});
+
+chrome.storage.onChanged.addListener((changes, area) => {
+    if (area === "local" && changes.pauseCount) loadPauseCount();
+});
+
+loadPauseCount();
+
 // Reflect changes made elsewhere (e.g. the popup's "add this site") unless there are unsaved edits.
 chrome.storage.onChanged.addListener((changes, area) => {
-    if (area === "local" && !dirty && (changes.urlKeywords || changes.titleKeywords)) load();
+    if (area === "local" && !dirty && (changes.urlKeywords || changes.titleKeywords || changes.pauseWarningCount)) load();
 });
 
 load();

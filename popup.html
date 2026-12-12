@@ -20,6 +20,30 @@
         margin-top: 8px;
         padding: 6px 12px;
     }
+    #pauseCount {
+        margin-top: 2px;
+        color: #666;
+        font-size: 12px;
+    }
+    #pauseWarning {
+        margin-top: 8px;
+        padding: 8px;
+        border: 1px solid #f59e0b;
+        border-radius: 6px;
+        background: #fffbeb;
+        color: #92400e;
+    }
+    #pauseWarning p {
+        margin: 0;
+    }
+    .warning-buttons {
+        display: flex;
+        gap: 6px;
+    }
+    .warning-buttons button {
+        flex: 1;
+        padding: 6px 4px;
+    }
     #status {
         margin-top: 8px;
         color: green;
@@ -29,10 +53,19 @@
 </head>
 <body>
     <label><input type="checkbox" id="paused"> 一時停止</label>
+    <div id="pauseCount"></div>
+    <div id="pauseWarning" hidden>
+        <p id="pauseWarningText"></p>
+        <div class="warning-buttons">
+            <button id="pauseCancel">やめる</button>
+            <button id="pauseConfirm">一時停止する</button>
+        </div>
+    </div>
     <button id="addSite">このサイトを URL NG に追加</button>
     <button id="openOptions">設定を開く</button>
     <div id="status"></div>
 
+    <script src="pause-warnings.js"></script>
     <script src="popup.js"></script>
 </body>
 </html>

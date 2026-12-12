@@ -112,7 +112,22 @@
         line-height: 1.6;
         resize: vertical;
     }
-    textarea:focus {
+    .number-field {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+    }
+    input[type="number"] {
+        width: 80px;
+        padding: 6px 8px;
+        border: 1px solid var(--border);
+        border-radius: 6px;
+        background: var(--bg);
+        color: var(--text);
+        font: inherit;
+    }
+    textarea:focus,
+    input[type="number"]:focus {
         outline: none;
         border-color: var(--accent);
         box-shadow: 0 0 0 3px var(--focus);
@@ -214,6 +229,20 @@
             <textarea id="titleKeywords" spellcheck="false" placeholder="ネタバレ&#10;速報"></textarea>
             <div class="card-footer">
                 <span class="count" id="titleCount"></span>
+            </div>
+        </section>
+
+        <section class="card">
+            <h2>一時停止</h2>
+            <p class="desc">ポップアップで一時停止をオンにする前に警告を表示する回数です。0 にすると警告なしで一時停止します。</p>
+            <label class="number-field">
+                警告
+                <input type="number" id="pauseWarningCount" min="0" max="99" step="1">
+                回
+            </label>
+            <div class="card-footer">
+                <span class="count" id="pauseCount"></span>
+                <button id="resetPauseCount">回数をリセット</button>
             </div>
         </section>
 

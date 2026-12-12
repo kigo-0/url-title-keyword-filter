@@ -1,12 +1,14 @@
 const pausedCheckbox = document.getElementById("paused");
 const addSiteButton = document.getElementById("addSite");
 const statusEl = document.getElementById("status");
+const pauseCountEl = document.getElementById("pauseCount");
 
 let hostname = null;
 
 async function init() {
-    const { paused = false } = await chrome.storage.local.get("paused");
+    const { paused = false, pauseCount = 0 } = await chrome.storage.local.get(["paused", "pauseCount"]);
     pausedCheckbox.checked = paused;
+    showPauseCount(pauseCount);
 
     const [tab] = await chrome.tabs.query({ active: true, currentWindow: true });
     try {
@@ -16,9 +18,72 @@ async function init() {
     addSiteButton.disabled = !hostname;
 }
 
-pausedCheckbox.addEventListener("change", () => {
-    chrome.storage.local.set({ paused: pausedCheckbox.checked });
+// Keep in sync with options.js.
+const DEFAULT_PAUSE_WARNING_COUNT = 1;
+
+const pauseWarningEl = document.getElementById("pauseWarning");
+const pauseWarningTextEl = document.getElementById("pauseWarningText");
+const pauseCancelButton = document.getElementById("pauseCancel");
+
+let warningStep = 0;
+let warningTotal = 0;
+let pickWarning = null;
+
+function showWarning() {
+    pauseWarningTextEl.textContent = `${pickWarning()}（${warningStep}/${warningTotal}）`;
+    pauseWarningEl.hidden = false;
+    pauseCancelButton.focus();
+}
+
+function endWarning() {
+    pauseWarningEl.hidden = true;
+    pausedCheckbox.disabled = false;
+}
+
+function showPauseCount(count) {
+    pauseCountEl.textContent = `これまでの一時停止: ${count} 回`;
+}
+
+async function pause() {
+    pausedCheckbox.checked = true;
+    const { pauseCount = 0 } = await chrome.storage.local.get("pauseCount");
+    await chrome.storage.local.set({ paused: true, pauseCount: pauseCount + 1 });
+    showPauseCount(pauseCount + 1);
+}
+
+pausedCheckbox.addEventListener("change", async () => {
+    if (!pausedCheckbox.checked) {
+        chrome.storage.local.set({ paused: false });
+        return;
+    }
+
+    // Stay unpaused until every warning has been confirmed.
+    pausedCheckbox.checked = false;
+    const { pauseWarningCount = DEFAULT_PAUSE_WARNING_COUNT, pauseCount = 0 } =
+        await chrome.storage.local.get(["pauseWarningCount", "pauseCount"]);
+    if (pauseWarningCount <= 0) {
+        pause();
+        return;
+    }
+
+    pausedCheckbox.disabled = true;
+    pickWarning = createPauseWarningPicker({ nextPauseCount: pauseCount + 1 });
+    warningTotal = pauseWarningCount;
+    warningStep = 1;
+    showWarning();
 });
+
+document.getElementById("pauseConfirm").addEventListener("click", () => {
+    if (warningStep < warningTotal) {
+        warningStep++;
+        showWarning();
+        return;
+    }
+    endWarning();
+    pause();
+});
+
+pauseCancelButton.addEventListener("click", endWarning);
 
 addSiteButton.addEventListener("click", async () => {
     const { urlKeywords = [] } = await chrome.storage.local.get("urlKeywords");

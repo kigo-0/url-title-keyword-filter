@@ -6,6 +6,8 @@ A browser extension that detects prohibited keywords in both the URL and page ti
 - Scans the URL and page title for blocked keywords (`*` and `?` wildcards supported)
 - Replaces the tab with a block page when a keyword is detected
 - Toolbar button to pause filtering, add the current site to the URL list, or open the Options page
+- Warning before pausing, shown as many times as you set on the Options page (0 = no warning; default 1)
+- Counts how many times filtering has been paused (shown in the popup and on the Options page, where it can be reset)
 
 ## How It Works
 1. Keyword lists (URL keywords and title keywords) are stored in `chrome.storage.local`, managed through the extension's **Options** page.
